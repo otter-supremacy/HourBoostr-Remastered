@@ -65,8 +65,8 @@ try:
     check("group memberships require dashboard authentication", request(group_path, auth=False)[0] == 401)
     check("bulk leave requires the app request header", request(group_path, "POST", {}, custom=False)[0] == 403)
     check("group management requires a connected Steam session", request(group_path)[0] == 400)
-    check("read-only auto-leave starts disabled", not config["groupReplies"]["autoLeaveReadOnlyGroups"])
-    config["groupReplies"]["autoLeaveReadOnlyGroups"] = True
+    check("read-only auto-leave starts disabled", not config["groupReplies"]["checkPostingOnJoin"])
+    config["groupReplies"]["checkPostingOnJoin"] = True
     config["groupReplies"]["excludedGroupIds"] = ["17293822569102705"]
     config["schedule"] = {"enabled": True, "timeZone": "UTC", "start": "22:00", "end": "03:00", "days": ["friday"]}
     config["afk"]["enabled"] = True
@@ -78,7 +78,7 @@ try:
     saved_first = next(x for x in saved["accounts"] if x["id"] == first)
     check("incoming friend auto-accept persists per account", saved_first["autoAcceptFriendRequests"] and not request(f"/api/accounts/{second}/settings")[1]["autoAcceptFriendRequests"])
     check("SteamID64 exclusions retain exact precision", saved_first["afk"]["excludedFriends"] == ["76561198000000001"])
-    check("group automation and exclusions persist per account", saved_first["groupReplies"]["autoLeaveReadOnlyGroups"]
+    check("group automation and exclusions persist per account", saved_first["groupReplies"]["checkPostingOnJoin"]
           and saved_first["groupReplies"]["excludedGroupIds"] == ["17293822569102705"]
           and request(f"/api/accounts/{second}/settings")[1]["groupReplies"]["excludedGroupIds"] == [])
     check("old account settings default to no display badge", saved_first["presenceBadge"] is None)

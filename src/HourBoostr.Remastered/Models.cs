@@ -133,7 +133,7 @@ public sealed class AiReplySettings
 public sealed class GroupReplySettings
 {
     public bool Enabled { get; set; }
-    public bool AutoLeaveReadOnlyGroups { get; set; }
+    public bool CheckPostingOnJoin { get; set; }
     public List<string> Messages { get; set; } = ["", "", ""];
     public int CooldownSeconds { get; set; } = 5;
     public List<string> ExcludedGroupIds { get; set; } = [];

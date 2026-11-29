@@ -78,7 +78,7 @@ These are implementation differences, not speed or credited-hours benchmarks. St
 - Private-friend AFK replies with cooldowns, exclusions, quiet hours, and echo suppression.
 - Rotating group replies, sender mentions, optional friend welcome messages, and Groq replies with separate GPT and Qwen request budgets. See the [chat and profile tools guide](docs/CHAT-AND-PROFILE.md).
 - Group Regulars suggestions use activity on separate days and explicit opt-in. The dashboard asks you to approve each friend request.
-- The self-hosted **Groups** page supports bulk leaving, reply exclusions, auto-join, and read-only chat auto-leave. Auto-join skips groups the profile has previously left. [Group tools guide](docs/CHAT-AND-PROFILE.md#manage-steam-group-memberships)
+- The self-hosted **Groups** page supports bulk leaving, reply exclusions, auto-join, and an opt-in posting check for new group chats. Auto-join skips groups the profile has previously left. [Group tools guide](docs/CHAT-AND-PROFILE.md#manage-steam-group-memberships)
 - A private Steam profile comment inbox checks for new comments and screens eligible text. You review and publish any reply in Steam.
 - Optional rotation of profile game titles and custom status text, subject to Steam’s display behavior.
 - Per-account Steam Friends appearance and display badges in **Settings → Appearance**. Use the [source build](docs/TUTORIAL.md#build-from-source) for the Appearance controls.

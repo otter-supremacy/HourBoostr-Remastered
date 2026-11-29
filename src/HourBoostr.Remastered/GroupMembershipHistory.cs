@@ -18,6 +18,7 @@ internal sealed class GroupMembershipHistory(DataStore store, string accountId)
         public HashSet<ulong> JoinedClans { get; init; } = [];
         public HashSet<ulong> DepartedChats { get; init; } = [];
         public HashSet<ulong> DepartedClans { get; init; } = [];
+        public Dictionary<ulong, uint> PostingChecks { get; init; } = [];
     }
 
     internal static string FileName(string accountId) => $"group-membership-{accountId}.json";
@@ -45,6 +46,20 @@ internal sealed class GroupMembershipHistory(DataStore store, string accountId)
     }
 
     public long ChatRevision { get { lock (gate) return chatRevision; } }
+
+    public bool ClaimPostingCheck(string owner, ulong group, uint joinedAt)
+    {
+        lock (gate)
+        {
+            var membership = For(owner);
+            if (joinedAt == 0 || !membership.JoinedChats.ContainsKey(group) ||
+                membership.PostingChecks.GetValueOrDefault(group) >= joinedAt) return false;
+            membership.PostingChecks[group] = joinedAt;
+            dirty = true;
+            Save();
+            return true;
+        }
+    }
 
     public bool HasJoinedChatForClan(string owner, ulong clan)
     {

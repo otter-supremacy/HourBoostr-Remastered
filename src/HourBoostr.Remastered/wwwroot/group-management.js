@@ -50,7 +50,7 @@ window.HBRGroupManagement = (() => {
           <legend>${label} (${members.length})</legend>
           <div class="membership-options">${members.map(group =>
             `<label class="check-label membership-option"><input type="checkbox" value="${escapeHtml(key(group))}">
-              <span>${escapeHtml(group.name || group.id)}</span>${group.readOnly ? '<span class="membership-badge">Read-only</span>' : ""}</label>`
+              <span>${escapeHtml(group.name || group.id)}</span></label>`
           ).join("") || `<p class="hint">${empty}</p>`}</div></fieldset>`;
       };
       lists.innerHTML = options("chat", "Group chats", "No joined group chats.") +

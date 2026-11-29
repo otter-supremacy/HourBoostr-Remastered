@@ -65,6 +65,18 @@ public sealed class GroupMembershipHistoryTests : IDisposable
         Assert.True(Open().IsBlocked(Owner, SteamGroupIdentity.Chat(JoinedChat(42).group_summary)));
     }
 
+    [Fact]
+    public void PostingClaimSurvivesRestartAndIsScopedToTheJoin()
+    {
+        var history = Open();
+        history.ObserveChats(Owner, [JoinedChat(42)], history.ChatRevision);
+        Assert.True(history.ClaimPostingCheck(Owner, 42, 1005));
+        Assert.False(Open().ClaimPostingCheck(Owner, 42, 1005));
+        Assert.False(Open().ClaimPostingCheck(Owner, 42, 1004));
+        Assert.True(Open().ClaimPostingCheck(Owner, 42, 1006));
+        Assert.False(Open().ClaimPostingCheck("other-owner", 42, 1005));
+    }
+
     private static CChatRoomSummaryPair JoinedChat(ulong group) => new()
     {
         group_summary = new() { chat_group_id = group, clanid = 1 },

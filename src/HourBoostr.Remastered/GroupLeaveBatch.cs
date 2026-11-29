@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace HourBoostr.Remastered;
 
-internal sealed record ManagedSteamGroup(string Kind, string Id, string Name, bool ReadOnly = false);
+internal sealed record ManagedSteamGroup(string Kind, string Id, string Name);
 internal sealed record GroupLeaveTarget(string Kind, string Id);
 internal sealed record GroupLeaveRequest(Guid RequestId, GroupLeaveTarget[] Groups);
 internal sealed record GroupLeaveResult(string Kind, string Id, string Name, string Status);
