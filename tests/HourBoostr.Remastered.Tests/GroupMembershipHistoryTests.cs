@@ -70,11 +70,18 @@ public sealed class GroupMembershipHistoryTests : IDisposable
     {
         var history = Open();
         history.ObserveChats(Owner, [JoinedChat(42)], history.ChatRevision);
-        Assert.True(history.ClaimPostingCheck(Owner, 42, 1005));
+        Assert.False(history.ClaimPostingCheck(Owner, 42, 1005));
+        history.RecordAutomaticChatJoin(Owner, 42, 1005);
+        Assert.False(history.ClaimPostingCheck(Owner, 42, 1004));
+        Assert.False(history.ClaimPostingCheck("other-owner", 42, 1005));
+        Assert.True(Open().ClaimPostingCheck(Owner, 42, 1005));
         Assert.False(Open().ClaimPostingCheck(Owner, 42, 1005));
-        Assert.False(Open().ClaimPostingCheck(Owner, 42, 1004));
-        Assert.True(Open().ClaimPostingCheck(Owner, 42, 1006));
-        Assert.False(Open().ClaimPostingCheck("other-owner", 42, 1005));
+        Assert.False(Open().ClaimPostingCheck(Owner, 42, 1006));
+
+        var restarted = Open();
+        restarted.ObserveChatChange(Owner, new(ChatId: 42), EChatRoomMemberStateChange.k_EChatRoomMemberStateChange_Parted);
+        restarted.ObserveChatChange(Owner, new(ChatId: 42), EChatRoomMemberStateChange.k_EChatRoomMemberStateChange_Joined);
+        Assert.False(Open().HasAutomaticChatJoin(Owner, 42, 1005));
     }
 
     private static CChatRoomSummaryPair JoinedChat(ulong group) => new()

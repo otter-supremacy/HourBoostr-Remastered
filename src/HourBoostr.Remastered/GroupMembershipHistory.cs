@@ -19,6 +19,7 @@ internal sealed class GroupMembershipHistory(DataStore store, string accountId)
         public HashSet<ulong> DepartedChats { get; init; } = [];
         public HashSet<ulong> DepartedClans { get; init; } = [];
         public Dictionary<ulong, uint> PostingChecks { get; init; } = [];
+        public Dictionary<ulong, uint> AutomaticChatJoins { get; init; } = [];
     }
 
     internal static string FileName(string accountId) => $"group-membership-{accountId}.json";
@@ -47,12 +48,33 @@ internal sealed class GroupMembershipHistory(DataStore store, string accountId)
 
     public long ChatRevision { get { lock (gate) return chatRevision; } }
 
+    public void RecordAutomaticChatJoin(string owner, ulong group, uint joinedAt)
+    {
+        lock (gate)
+        {
+            if (group == 0 || joinedAt == 0) return;
+            var joins = For(owner).AutomaticChatJoins;
+            joins[group] = joinedAt;
+            foreach (var stale in joins.Where(join => (long)join.Value < (long)joinedAt - 300).Select(join => join.Key).ToArray())
+                joins.Remove(stale);
+            dirty = true;
+            Save();
+        }
+    }
+
+    public bool HasAutomaticChatJoin(string owner, ulong group, uint joinedAt)
+    {
+        lock (gate)
+            return joinedAt > 0 && For(owner).AutomaticChatJoins.GetValueOrDefault(group) == joinedAt;
+    }
+
     public bool ClaimPostingCheck(string owner, ulong group, uint joinedAt)
     {
         lock (gate)
         {
             var membership = For(owner);
             if (joinedAt == 0 || !membership.JoinedChats.ContainsKey(group) ||
+                membership.AutomaticChatJoins.GetValueOrDefault(group) != joinedAt ||
                 membership.PostingChecks.GetValueOrDefault(group) >= joinedAt) return false;
             membership.PostingChecks[group] = joinedAt;
             dirty = true;
@@ -124,6 +146,7 @@ internal sealed class GroupMembershipHistory(DataStore store, string accountId)
     private void MarkChatDeparture(Membership membership, SteamGroupIdentity group)
     {
         var changed = membership.JoinedChats.Remove(group.ChatId, out var clan);
+        changed |= membership.AutomaticChatJoins.Remove(group.ChatId);
         changed |= membership.DepartedChats.Add(group.ChatId);
         if (clan != 0) changed |= membership.DepartedClans.Add(clan);
         if (group.ClanId != 0) changed |= membership.DepartedClans.Add(group.ClanId);

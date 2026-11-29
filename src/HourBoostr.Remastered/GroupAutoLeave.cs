@@ -9,22 +9,14 @@ internal sealed record GroupPostingCheck(ulong Group, uint JoinedAt, ulong[] Roo
 internal sealed class GroupAutoLeave
 {
     private const int MaxRoomChecks = 8;
-    private DateTimeOffset? connection;
-    private long? enabledAfter;
-
-    public void Configure(bool enabled, DateTimeOffset? connectedSince, DateTimeOffset now)
+    public static IEnumerable<GroupPostingCheck> NewAutoJoins(IEnumerable<CChatRoomSummaryPair> groups,
+        DateTimeOffset now, Func<ulong, uint, bool> wasAutoJoined)
     {
-        if (!enabled || connectedSince is null) enabledAfter = null;
-        else if (connection != connectedSince || enabledAfter is null) enabledAfter = now.ToUnixTimeSeconds();
-        connection = connectedSince;
-    }
-
-    public IEnumerable<GroupPostingCheck> NewJoins(IEnumerable<CChatRoomSummaryPair> groups, DateTimeOffset now)
-    {
-        if (enabledAfter is not long after) return [];
+        var earliest = now.AddMinutes(-5).ToUnixTimeSeconds();
+        var latest = now.AddSeconds(5).ToUnixTimeSeconds();
         return groups.Where(group => group.group_summary is not null).GroupBy(group => group.group_summary.chat_group_id)
             .Where(group => group.Count() == 1).Select(group => Describe(group.First())).OfType<GroupPostingCheck>()
-            .Where(group => group.JoinedAt > after && group.JoinedAt <= now.AddSeconds(5).ToUnixTimeSeconds())
+            .Where(group => group.JoinedAt >= earliest && group.JoinedAt <= latest && wasAutoJoined(group.Group, group.JoinedAt))
             .OrderBy(group => group.JoinedAt).ThenBy(group => group.Group);
     }
 

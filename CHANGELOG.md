@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Add **Groups** to the self-hosted dashboard, with bulk leaving for Steam Community groups and group chats, reply exclusions, auto-join settings, and Group Regulars.
-- Replace role-based auto-leave with an opt-in posting check for new group chats. It tries `hi`, keeps the group on success or an uncertain result, and leaves only after Steam explicitly denies posting in every verified text room. Enable the new option separately after upgrading.
+- Replace role-based auto-leave with an opt-in posting check for automatically joined group chats. It tries `hi`, keeps the group on success or an uncertain result, and leaves only after Steam explicitly denies posting in every verified text room. Enable the new option separately after upgrading.
 - Persist observed group departures so auto-join skips those memberships after a restart and on fresh invites.
 - Queue recent group AI follow-ups and recover recent messages missed by Steam notifications.
 - Add the **Created by Otter** startup popup, **Owner** tab and Steam profile link, and the otter artwork and Windows tray icon.

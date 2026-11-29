@@ -9,35 +9,22 @@ public sealed class GroupAutoLeaveTests
     private static readonly DateTimeOffset Started = DateTimeOffset.FromUnixTimeSeconds(1000);
 
     [Fact]
-    public void ScansOnlyNewConfirmedJoinsAfterOptIn()
+    public void OnlyNewJoinsWithMatchingAutomaticJoinReceiptsQualify()
     {
-        var tracker = new GroupAutoLeave();
-        var old = Joined(42, 995);
-        var fresh = Joined(43, 1005);
+        var automatic = Joined(42, 1005);
+        var manual = Joined(43, 1005);
         var invitation = Joined(44, 0);
-        var noDefault = Joined(45, 1005);
-        noDefault.group_summary.default_chat_id = 99;
-        Assert.Empty(tracker.NewJoins([old, fresh], Started.AddSeconds(10)));
-        tracker.Configure(true, Started, Started);
-        tracker.Configure(true, Started, Started.AddSeconds(2));
-        var check = Assert.Single(tracker.NewJoins([old, fresh, invitation, noDefault], Started.AddSeconds(10)));
-        Assert.Equal(43UL, check.Group);
+        var changed = Joined(45, 1006);
+        var prior = Joined(46, 500);
+        var missingDefault = Joined(47, 1005);
+        missingDefault.group_summary.default_chat_id = 99;
+        var receipts = new Dictionary<ulong, uint> { [42] = 1005, [45] = 1005, [46] = 500, [47] = 1005 };
+        bool WasAutoJoined(ulong group, uint joinedAt) => receipts.GetValueOrDefault(group) == joinedAt;
+        var check = Assert.Single(GroupAutoLeave.NewAutoJoins(
+            [automatic, manual, invitation, changed, prior, missingDefault], Started.AddSeconds(10), WasAutoJoined));
+        Assert.Equal(42UL, check.Group);
         Assert.Equal([20UL, 10UL], check.Rooms);
-        Assert.Empty(tracker.NewJoins([fresh, fresh], Started.AddSeconds(10)));
-    }
-
-    [Fact]
-    public void ReconnectAndReenableDoNotProbeExistingMemberships()
-    {
-        var tracker = new GroupAutoLeave();
-        tracker.Configure(true, Started, Started);
-        var group = Joined(42, 1005);
-        Assert.Single(tracker.NewJoins([group], Started.AddSeconds(6)));
-        tracker.Configure(false, Started, Started.AddSeconds(7));
-        tracker.Configure(true, Started, Started.AddSeconds(8));
-        Assert.Empty(tracker.NewJoins([group], Started.AddSeconds(10)));
-        tracker.Configure(true, Started.AddSeconds(12), Started.AddSeconds(12));
-        Assert.Empty(tracker.NewJoins([Joined(43, 1010)], Started.AddSeconds(20)));
+        Assert.Empty(GroupAutoLeave.NewAutoJoins([automatic, automatic], Started.AddSeconds(10), WasAutoJoined));
     }
 
     [Fact]

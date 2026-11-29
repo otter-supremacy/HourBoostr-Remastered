@@ -44,7 +44,6 @@ public sealed class SteamSession : IAsyncDisposable
     private volatile bool friendsReady;
     private volatile bool clanMembershipReady;
     private readonly SemaphoreSlim groupSync = new(1, 1);
-    private readonly GroupAutoLeave groupAutoLeave = new();
     private DateTimeOffset nextPostingCheck;
     private DateTimeOffset? chatMembershipSession;
     private DateTimeOffset nextGroupSync;
@@ -117,7 +116,8 @@ public sealed class SteamSession : IAsyncDisposable
         groupMembership = new(store, id);
         groupTransport = new SteamGroupJoin(client, friends, groupChat, () => vault.Get(id)?.RefreshToken,
             IsGroupOwnerConnected, owner => JoinSettings(owner) is { Enabled: true }, () => nextGroupSync = DateTimeOffset.MinValue,
-            groupMembership, () => clanMembershipReady);
+            groupMembership, () => clanMembershipReady,
+            () => store.Account(id) is { Enabled: true, GroupReplies.CheckPostingOnJoin: true });
         autoJoin = new(store, id, JoinSettings, groupTransport.Resolve,
             (message, count, token) => AiReplyService.For(store).InterpretGroupInviteAsync(id, message, count, token),
             stop.Token, groupMembership);
@@ -673,7 +673,6 @@ public sealed class SteamSession : IAsyncDisposable
             var joinFromGroup = config is { Enabled: true } && GroupAutoJoin.Allows(config.AutoJoinGroups, JoinSource.GroupChat);
             var enabled = replyEnabled || joinFromGroup || selected.Length > 0;
             var checkPosting = config is { Enabled: true, GroupReplies.CheckPostingOnJoin: true } && state.ConnectedSince.HasValue;
-            groupAutoLeave.Configure(checkPosting, state.ConnectedSince, DateTimeOffset.UtcNow);
             var seedMembership = state.ConnectedSince.HasValue && chatMembershipSession != state.ConnectedSince;
             if (!enabled && !groupsActive && !checkPosting && !seedMembership) return;
             var request = new CChatRoom_SetSessionActiveChatRoomGroups_Request();
@@ -681,7 +680,8 @@ public sealed class SteamSession : IAsyncDisposable
             {
                 GroupPostingCheck[] postingChecks = [];
                 var joined = await GetRegularGroupsAsync(stop.Token, checkPosting ? groups =>
-                    postingChecks = groupAutoLeave.NewJoins(groups, DateTimeOffset.UtcNow).ToArray() : null, owner);
+                    postingChecks = GroupAutoLeave.NewAutoJoins(groups, DateTimeOffset.UtcNow,
+                        (group, joinedAt) => groupMembership.HasAutomaticChatJoin(owner, group, joinedAt)).ToArray() : null, owner);
                 chatMembershipSession = state.ConnectedSince;
                 if (enabled)
                     request.chat_group_ids.AddRange(joined.Where(group => replyEnabled || joinFromGroup || selected.Contains(group.Id))

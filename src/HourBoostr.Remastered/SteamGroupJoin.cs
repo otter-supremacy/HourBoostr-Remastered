@@ -11,7 +11,7 @@ namespace HourBoostr.Remastered;
 internal sealed class SteamGroupJoin(
     SteamClient client, SteamFriends friends, ChatRoom chat,
     Func<string?> refreshToken, Func<string, bool> connected, Func<string, bool> autoJoinEnabled, Action refreshSubscriptions,
-    GroupMembershipHistory membership, Func<bool> clanListReady)
+    GroupMembershipHistory membership, Func<bool> clanListReady, Func<bool> checkPostingEnabled)
 {
     private static readonly HttpClient community = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
     {
@@ -235,14 +235,21 @@ internal sealed class SteamGroupJoin(
     private async Task<string> JoinChat(string owner, SteamGroupIdentity group, ulong chatId, string? code, CancellationToken token)
     {
         RequireJoinAllowed(owner, group);
+        var checkPosting = checkPostingEnabled();
+        var requestedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         async Task<SteamUnifiedMessages.ServiceMethodResponse<CChatRoom_JoinChatRoomGroup_Response>> Join() =>
             await chat.JoinChatRoomGroup(new CChatRoom_JoinChatRoomGroup_Request { chat_group_id = group.ChatId, chat_id = chatId, invite_code = code ?? "" });
         var result = await Join().WaitAsync(TimeSpan.FromSeconds(7), token);
         CheckResult(result.Result);
-        var confirmed = result.Body.user_chat_state is { time_joined: > 0 } state && state.chat_group_id == group.ChatId
-            || await ChatMembership(owner, group.ChatId, token);
-        if (!confirmed) return "Join submitted, membership unconfirmed";
+        RequireConnection(owner);
+        var state = result.Body.user_chat_state;
+        var receipt = state is { time_joined: > 0 } && state.chat_group_id == group.ChatId;
+        if (!receipt && !await ChatMembership(owner, group.ChatId, token))
+            return "Join submitted, membership unconfirmed";
         membership.ObserveChatChange(owner, group, EChatRoomMemberStateChange.k_EChatRoomMemberStateChange_Joined);
+        if (checkPosting && checkPostingEnabled() && receipt && state!.time_joined >= requestedAt - 2
+            && state.time_joined <= DateTimeOffset.UtcNow.AddSeconds(5).ToUnixTimeSeconds())
+            membership.RecordAutomaticChatJoin(owner, group.ChatId, state.time_joined);
         refreshSubscriptions();
         return "Joined Steam group chat";
     }

@@ -12,10 +12,10 @@ Select a Steam account. Open **AFK replies** for private replies, shared Groq pr
 
 1. Select **Groups** and refresh **Joined groups** if needed. The page lists group chats separately from Steam Community groups.
 2. Select individual memberships or use **Select all**. Select **Leave selected**, review the names and account, then confirm. The results distinguish confirmed and unconfirmed departures.
-3. To automate membership, turn on auto-join or **Check posting after joining a group chat** and select **Save group settings**. Both start off. Choose which invitation sources auto-join can use and set a daily limit.
+3. To automate membership, turn on auto-join or **Check posting after auto-joining a group chat** and select **Save group settings**. Both start off. Choose which invitation sources auto-join can use and set a daily limit.
 4. Use **Recent join activity** to check which invitations were accepted or skipped. Auto-join skips groups with an observed departure for that account, even when someone sends a fresh invite.
 
-The posting check tries to send `hi` after a new join. If Steam accepts it in any verified text room, HourBoostr keeps the group. It leaves only if Steam explicitly denies every verified room. Timeouts, rate limits, incomplete room information, and existing memberships leave the group in place. Enable this setting separately if you previously used role-based auto-leave.
+The posting check tries to send `hi` after auto-joining a group chat. Manual joins are excluded. If Steam accepts it in any verified text room, HourBoostr keeps the group. It leaves only if Steam explicitly denies every verified room. Timeouts, rate limits, incomplete room information, and existing memberships leave the group in place. Enable this setting separately if you previously used role-based auto-leave.
 
 Group Regulars can watch up to five joined chats. Eligible participants must use the in-app opt-in command in the watched chat. Review each suggestion before sending a friend request.
 
