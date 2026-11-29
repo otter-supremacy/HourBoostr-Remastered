@@ -155,8 +155,8 @@ Use a build that includes **Groq connection** in **AFK replies**. Run the key co
    (read -rsp 'Groq Qwen key: ' key; printf '\n' >&2; printf '%s\n' "$key" | ./HourBoostr.Remastered ai-qwen-key --data-dir "$HOME/hourboostr-data")
    ```
 
-2. Select the Steam account, open **AFK replies**, and check **Groq connection**. Enable private or group replies first, then turn on the corresponding **Use AI** option.
-3. Edit the GPT and Qwen prompts if desired, set the per-model daily request limit and cooldown, then select **Save reply settings**. GPT handles normal chat. HourBoostr can route hostile messages to Qwen within that conversation.
+2. Select the Steam account and check **Groq connection** under **AFK replies**. Enable private AI replies there if wanted. Edit the GPT and Qwen prompts, daily request limit, and cooldown, then select **Save reply settings**.
+3. To use AI in a joined chat, open **Groups** and enable group replies and **Use AI for group replies**. Select **Save group settings**. GPT handles normal chat. HourBoostr can route hostile messages to Qwen within that conversation.
 4. Under **Groq connection**, set **Start preview with** to **Automatic**, **GPT-OSS 20B**, or **Qwen 3.8 27B** and enter a sample incoming message. Select **Generate preview**. A preview consumes an AI request and sends no Steam message.
 5. To remove a saved key, run `ai-key --remove` or `ai-qwen-key --remove` with the same executable and data directory.
 

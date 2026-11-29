@@ -132,7 +132,7 @@ internal sealed record GroupInvitation(GroupKind Kind, string Value, ulong ChatI
     public string Key() => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{Kind}:{Value}")));
 }
 
-internal sealed record ResolvedGroup(string Key, bool AlreadyJoined, Func<CancellationToken, Task<string>> Join);
+internal sealed record ResolvedGroup(string Key, bool AlreadyJoined, Func<CancellationToken, Task<string>> Join, SteamGroupIdentity Identity = default);
 internal sealed class GroupJoinException(string status, bool rateLimited = false) : Exception(status)
 {
     public bool RateLimited { get; } = rateLimited;
@@ -147,6 +147,7 @@ internal sealed class GroupAutoJoin
     private readonly Dictionary<string, RecentLink> context = new();
     private readonly object gate = new();
     private readonly DataStore store;
+    private readonly GroupMembershipHistory membership;
     private readonly string file;
     private readonly Func<string, AutoJoinSettings?> settings;
     private readonly Func<string, GroupInvitation, CancellationToken, Task<ResolvedGroup>> resolve;
@@ -166,9 +167,11 @@ internal sealed class GroupAutoJoin
 
     public GroupAutoJoin(DataStore store, string id, Func<string, AutoJoinSettings?> settings,
         Func<string, GroupInvitation, CancellationToken, Task<ResolvedGroup>> resolve,
-        Func<string, int, CancellationToken, Task<int?>>? interpret, CancellationToken stop, TimeProvider? clock = null)
+        Func<string, int, CancellationToken, Task<int?>>? interpret, CancellationToken stop,
+        GroupMembershipHistory? membership = null, TimeProvider? clock = null)
     {
         this.store = store;
+        this.membership = membership ?? new(store, id);
         file = $"group-auto-join-{id}.json";
         this.settings = settings;
         this.resolve = resolve;
@@ -314,6 +317,12 @@ internal sealed class GroupAutoJoin
             if (current.Recent.ContainsKey(canonical)) return;
             if (!group.AlreadyJoined)
             {
+                if (membership.IsBlocked(item.Owner, group.Identity))
+                {
+                    Remember(current, alias, canonical, now.AddMinutes(10));
+                    Record(current, item.Source, now, "Skipped a group this account previously left");
+                    return;
+                }
                 config = settings(item.Owner);
                 if (!Allows(config, item.Source) || current.Attempts >= config!.DailyLimit) return;
                 // Reserve the attempt before any Steam write, including across a process crash.

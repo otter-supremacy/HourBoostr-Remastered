@@ -129,6 +129,14 @@ try
     });
     app.MapGet("/api/accounts/{id}/group-regulars", async (string id, SteamEngine engine, CancellationToken token) =>
         Results.Ok(await engine.RegularsSession(id).ReadRegularsAsync(token)));
+    app.MapGet("/api/accounts/{id}/groups", async (string id, bool? statusOnly, SteamEngine engine, CancellationToken token) =>
+    {
+        var session = engine.GroupSession(id);
+        var groups = statusOnly == true ? null : await session.ReadManagedGroupsAsync(token);
+        return Results.Ok(new { groups, job = session.GroupLeaveProgress });
+    });
+    app.MapPost("/api/accounts/{id}/groups", (string id, GroupLeaveRequest request, SteamEngine engine) =>
+        Results.Accepted(value: engine.GroupSession(id).StartGroupLeave(request)));
     app.MapPut("/api/accounts/{id}/group-regulars", (string id, SteamEngine engine, RegularSettings request) =>
     {
         engine.RegularsSession(id).ConfigureRegulars(request);

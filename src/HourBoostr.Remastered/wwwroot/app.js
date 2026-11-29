@@ -204,6 +204,34 @@ function renderAccounts() {
   $("#accounts").dataset.signature = signature;
   if (focused) $(`[data-account="${focused}"]`)?.focus();
 }
+const ownerLinks = `<div class="button-row">
+  <a class="button primary" href="https://steamcommunity.com/id/pornhub_sex5/" target="_blank" rel="noopener noreferrer">Otter’s Steam profile</a>
+  <a class="button" href="https://github.com/otter-supremacy/HourBoostr-Remastered/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+</div>`;
+
+function renderOwner() {
+  $("#main").innerHTML = '<div class="page-heading"><h1>Owner</h1></div>' +
+    `<section class="panel owner-card">
+      <img src="/otter.webp" width="144" height="144" alt="Otter logo">
+      <div><h2>Created by Otter</h2>
+        <p>Maintainer of HourBoostr Remastered, based on Ezzpify’s original HourBoostr.</p>
+        ${ownerLinks}
+      </div>
+    </section>`;
+}
+
+let creatorShown = false;
+function showCreatorWelcome() {
+  if (!ui.paired || creatorShown || $("#dialog").open) return;
+  creatorShown = true;
+  dialog("Created by Otter",
+    `<img class="owner-popup-logo" src="/otter.webp" width="80" height="80" alt="">
+    <p>HourBoostr Remastered</p>
+    ${ownerLinks}
+    <form class="form-actions"><button class="button primary" type="submit" autofocus>Continue</button></form>`,
+    closeDialog);
+}
+
 async function render() {
   const generation = ++ui.renderGeneration;
   const accountId = ui.selected;
@@ -215,6 +243,7 @@ async function render() {
   $("#breadcrumb").textContent =
     { afk: "AFK REPLIES", library: "GAME LIBRARY" }[ui.tab] ||
     ui.tab.toUpperCase();
+  if (ui.tab === "owner") { renderOwner(); return; }
   const controlTab = ["server", "accounts", "activity", "prices"].includes(ui.tab);
   if (!ui.selected && !["diagnostics", "settings"].includes(ui.tab) && !controlTab) {
     $("#main").innerHTML = noAccount();
@@ -242,6 +271,7 @@ async function render() {
     if (generation !== ui.renderGeneration) return;
     renderAfk();
   }
+  if (ui.tab === "groups") renderGroups();
   if (ui.tab === "statistics") {
     const stats = await api(`/api/accounts/${accountId}/statistics`);
     if (generation !== ui.renderGeneration) return;
@@ -447,15 +477,81 @@ function renderAfk() {
   $("#main").innerHTML =
     heading(
       "Let friends know you’re away.",
-      "Configure private AFK replies and rotating group replies.",
+      "Configure private AFK replies and shared AI prompts.",
       '<button class="button primary" type="submit" form="afk-form">Save reply settings</button>',
     ) +
-    `<form id="afk-form" class="panel form-panel"><div class="panel-title"><div><h2>Automatic replies</h2><p>Private, group and friend welcome messages wait three seconds before sending. AI generation may add time. Cooldowns still apply.</p></div></div><label class="check-label field"><input name="enabled" type="checkbox" ${afk.enabled ? "checked" : ""}><strong>Enable AFK replies</strong></label>${field('<label for="afk-message">Your reply</label>', `<textarea id="afk-message" name="message" maxlength="500" required>${escapeHtml(afk.message)}</textarea>`)}<div class="field-row">${field('<label for="afk-cooldown">Preset cooldown per friend (minutes)</label>', `<input id="afk-cooldown" name="cooldown" type="number" min="1" max="1440" required value="${afk.cooldownMinutes}">`)}${field('<label for="excluded-friends">Excluded Steam IDs</label>', `<input id="excluded-friends" name="excluded" value="${escapeHtml(afk.excludedFriends.join(", "))}" placeholder="Comma-separated SteamID64 values">`)}</div><div class="form-section"><h3>Quiet hours</h3><label class="check-label field"><input name="quiet" type="checkbox" ${afk.quietHours.enabled ? "checked" : ""}>Do not reply during quiet hours</label>${field('<label for="quiet-zone">Time zone</label>', zoneSelect("quiet-zone", afk.quietHours.timeZone))}<div class="field-row">${field('<label for="quiet-start">Start</label>', `<input id="quiet-start" name="quiet-start" type="time" value="${afk.quietHours.start}" required>`)}${field('<label for="quiet-end">End</label>', `<input id="quiet-end" name="quiet-end" type="time" value="${afk.quietHours.end}" required>`)}</div></div><div class="form-section"><h3>AI replies · Groq</h3><p class="hint">Selected chat text is sent to Groq when AI is enabled. Up to 10 recent AI exchanges in the same chat may be sent as context. They stay only in VPS memory for 20 minutes and clear on restart. Existing friend/group enable switches, exclusions, quiet hours and cooldowns still apply. AI chats may use a preset when Groq reports a token limit, or occasionally at random (1% chance, up to twice per account per UTC day). Keep your Groq account on its Free plan; this app cannot inspect or enforce provider billing.</p><label class="check-label field"><input name="ai-private" type="checkbox" ${ui.config.aiReplies?.privateMessages ? "checked" : ""}>Use AI for private AFK replies</label><label class="check-label field"><input name="ai-groups" type="checkbox" ${ui.config.aiReplies?.groups ? "checked" : ""}>Use AI for group replies</label>${field('<label for="ai-instructions">GPT-OSS 20B prompt</label>', `<textarea id="ai-instructions" name="ai-instructions" maxlength="2000" rows="5" required>${escapeHtml(ui.config.aiReplies?.instructions ?? "Use casual, friendly language. Keep replies to one or two short sentences. Say you are an automated assistant replying while the account owner is away. Do not invent facts about the owner.")}</textarea>`)}${field('<label for="ai-qwen-instructions">Qwen 3.8 27B prompt</label>', `<textarea id="ai-qwen-instructions" name="ai-qwen-instructions" maxlength="2000" rows="5" required>${escapeHtml(ui.config.aiReplies?.qwenInstructions ?? ui.config.aiReplies?.instructions ?? "Keep replies casual, short and calm.")}</textarea>`)}<div class="field-row">${field('<label for="ai-daily">AI requests per model per UTC day for this account</label>', `<input id="ai-daily" name="ai-daily" type="number" min="1" max="500" required value="${ui.config.aiReplies?.dailyLimit ?? 100}">`)}${field('<label for="ai-cooldown">AI cooldown per chat (seconds)</label>', `<input id="ai-cooldown" name="ai-cooldown" type="number" min="2" max="3600" required value="${ui.config.aiReplies?.cooldownSeconds ?? 15}">`)}</div><p class="hint">Each model has its own 500-request limit per UTC day across accounts. The shared cooldown still applies, including previews, handoffs and failed attempts. GPT handles normal messages. Qwen can take over for hostility within that conversation. A civil reply or five minutes of inactivity resets the tone. Private AI chats use the AI cooldown for generated replies. Messages that arrive during a reply are grouped into a follow-up. The preset cooldown applies when AI is disabled.</p></div><div class="form-section"><h3>Group auto replies</h3><label class="check-label field"><input name="group-enabled" type="checkbox" ${ui.config.groupReplies?.enabled ? "checked" : ""}>Enable rotating replies in all joined group chats</label><p class="hint">One reply per incoming message: 1 → 2 → 3 → 1, separately in each chat room. Add or join groups in Steam first. Own messages, system notices and old messages are ignored. The sequence resets when HourBoostr restarts. Subscriptions update within 30 seconds.</p>${[0,1,2].map(i => field(`<label for="group-reply-${i}">Group reply ${i+1}</label>`, `<textarea id="group-reply-${i}" name="group-reply-${i}" rows="3" maxlength="500">${escapeHtml(ui.config.groupReplies?.messages?.[i] ?? "")}</textarea>`)).join("")}${field('<label for="group-cooldown">Minimum time between group replies (seconds)</label>', `<input id="group-cooldown" name="group-cooldown" type="number" min="1" max="3600" required value="${ui.config.groupReplies?.cooldownSeconds ?? 5}">`, 'Messages received during the cooldown are skipped without advancing the sequence. Start at 5 seconds to reduce reply loops with other bots. Applies separately to each chat room.')}</div><p class="callout">Cooldowns are shared across message transports. Your own message echoes are ignored. Message contents are not written to the activity log.</p><div class="form-actions"><button class="button primary" type="submit">Save reply settings</button><span id="afk-feedback" class="small-text muted" role="status"></span></div></form>` + `<section class="panel form-panel"><h3>Groq connection · shared across accounts</h3><p id="ai-status" role="status">Loading connection status…</p><div id="ai-token-usage"></div>${button("Refresh token usage", "refresh-ai-usage")}<p class="hint">Groq keys are configured on the VPS over SSH. The app only receives connection status and usage. AI calls run on the VPS. Keep the provider account on its Free plan.</p><form id="ai-preview-form">${field('<label for="ai-preview-model">Start preview with</label>', '<select id="ai-preview-model" name="start-with"><option value="auto">Automatic</option><option value="gpt">GPT-OSS 20B</option><option value="qwen">Qwen 3.8 27B</option></select>')}${field('<label for="ai-preview">Preview incoming message</label>', '<textarea id="ai-preview" name="message" maxlength="1000" rows="2" required></textarea>')}<button class="button" type="submit">Generate preview · no Steam message sent</button><p class="callout" id="ai-preview-result" role="status">Save reply settings before previewing. A preview uses your request budget.</p></form></section>`;
-  $("#main").insertAdjacentHTML("beforeend", window.HBRGroupRegulars.card);
-  window.HBRGroupRegulars.mount(document.getElementById("group-regulars"), ui.selected);
+    `<form id="afk-form" class="panel form-panel"><div class="panel-title"><div><h2>Automatic replies</h2><p>Private, group and friend welcome messages wait three seconds before sending. AI generation may add time. Cooldowns still apply.</p></div></div><label class="check-label field"><input name="enabled" type="checkbox" ${afk.enabled ? "checked" : ""}><strong>Enable AFK replies</strong></label>${field('<label for="afk-message">Your reply</label>', `<textarea id="afk-message" name="message" maxlength="500" required>${escapeHtml(afk.message)}</textarea>`)}<div class="field-row">${field('<label for="afk-cooldown">Preset cooldown per friend (minutes)</label>', `<input id="afk-cooldown" name="cooldown" type="number" min="1" max="1440" required value="${afk.cooldownMinutes}">`)}${field('<label for="excluded-friends">Excluded Steam IDs</label>', `<input id="excluded-friends" name="excluded" value="${escapeHtml(afk.excludedFriends.join(", "))}" placeholder="Comma-separated SteamID64 values">`)}</div><div class="form-section"><h3>Quiet hours</h3><label class="check-label field"><input name="quiet" type="checkbox" ${afk.quietHours.enabled ? "checked" : ""}>Do not reply during quiet hours</label>${field('<label for="quiet-zone">Time zone</label>', zoneSelect("quiet-zone", afk.quietHours.timeZone))}<div class="field-row">${field('<label for="quiet-start">Start</label>', `<input id="quiet-start" name="quiet-start" type="time" value="${afk.quietHours.start}" required>`)}${field('<label for="quiet-end">End</label>', `<input id="quiet-end" name="quiet-end" type="time" value="${afk.quietHours.end}" required>`)}</div></div><div class="form-section"><h3>AI replies · Groq</h3><p class="hint">Selected chat text is sent to Groq when AI is enabled. Up to 10 recent AI exchanges in the same chat may be sent as context. They stay only in VPS memory for 20 minutes and clear on restart. Existing friend/group enable switches, exclusions, quiet hours and cooldowns still apply. AI chats may use a preset when Groq reports a token limit, or occasionally at random (1% chance, up to twice per account per UTC day). Keep your Groq account on its Free plan; this app cannot inspect or enforce provider billing.</p><label class="check-label field"><input name="ai-private" type="checkbox" ${ui.config.aiReplies?.privateMessages ? "checked" : ""}>Use AI for private AFK replies</label>${field('<label for="ai-instructions">GPT-OSS 20B prompt</label>', `<textarea id="ai-instructions" name="ai-instructions" maxlength="2000" rows="5" required>${escapeHtml(ui.config.aiReplies?.instructions ?? "Use casual, friendly language. Keep replies to one or two short sentences. Say you are an automated assistant replying while the account owner is away. Do not invent facts about the owner.")}</textarea>`)}${field('<label for="ai-qwen-instructions">Qwen 3.8 27B prompt</label>', `<textarea id="ai-qwen-instructions" name="ai-qwen-instructions" maxlength="2000" rows="5" required>${escapeHtml(ui.config.aiReplies?.qwenInstructions ?? ui.config.aiReplies?.instructions ?? "Keep replies casual, short and calm.")}</textarea>`)}<div class="field-row">${field('<label for="ai-daily">AI requests per model per UTC day for this account</label>', `<input id="ai-daily" name="ai-daily" type="number" min="1" max="500" required value="${ui.config.aiReplies?.dailyLimit ?? 100}">`)}${field('<label for="ai-cooldown">AI cooldown per chat (seconds)</label>', `<input id="ai-cooldown" name="ai-cooldown" type="number" min="2" max="3600" required value="${ui.config.aiReplies?.cooldownSeconds ?? 15}">`)}</div><p class="hint">Each model has its own 500-request limit per UTC day across accounts. The shared cooldown still applies, including previews, handoffs and failed attempts. GPT handles normal messages. Qwen can take over for hostility within that conversation. A civil reply or five minutes of inactivity resets the tone. Private AI chats use the AI cooldown for generated replies. Messages that arrive during a reply are grouped into a follow-up. The preset cooldown applies when AI is disabled.</p></div><p class="callout">Cooldowns are shared across message transports. Your own message echoes are ignored. Message contents are not written to the activity log.</p><div class="form-actions"><button class="button primary" type="submit">Save reply settings</button><span id="afk-feedback" class="small-text muted" role="status"></span></div></form>` + `<section class="panel form-panel"><h3>Groq connection · shared across accounts</h3><p id="ai-status" role="status">Loading connection status…</p><div id="ai-token-usage"></div>${button("Refresh token usage", "refresh-ai-usage")}<p class="hint">Groq keys are configured on the VPS over SSH. The app only receives connection status and usage. AI calls run on the VPS. Keep the provider account on its Free plan.</p><form id="ai-preview-form">${field('<label for="ai-preview-model">Start preview with</label>', '<select id="ai-preview-model" name="start-with"><option value="auto">Automatic</option><option value="gpt">GPT-OSS 20B</option><option value="qwen">Qwen 3.8 27B</option></select>')}${field('<label for="ai-preview">Preview incoming message</label>', '<textarea id="ai-preview" name="message" maxlength="1000" rows="2" required></textarea>')}<button class="button" type="submit">Generate preview · no Steam message sent</button><p class="callout" id="ai-preview-result" role="status">Save reply settings before previewing. A preview uses your request budget.</p></form></section>`;
   $("#main").insertAdjacentHTML("beforeend", window.HBRProfileComments.card);
   window.HBRProfileComments.mount(document.getElementById("profile-comments"), ui.selected);
   loadAiStatus();
+}
+function renderGroups() {
+  const account = selected();
+  $("#main").innerHTML = heading("Steam groups", "Manage memberships and group automation for " + escapeHtml(account.label) + ".") +
+    '<div class="stack">' + window.HBRGroupManagement.card +
+    `<section class="panel form-panel"><form id="group-settings-form"><div class="form-section"><h3>Group auto replies</h3><label class="check-label field"><input name="ai-groups" type="checkbox" ${ui.config.aiReplies?.groups ? "checked" : ""}>Use AI for group replies</label><p class="hint">Edit the shared Groq prompts and limits in AFK replies.</p><label class="check-label field"><input name="group-enabled" type="checkbox" ${ui.config.groupReplies?.enabled ? "checked" : ""}>Enable group replies</label><p class="hint">Preset replies rotate separately in each room. The worker skips your own messages, system notices and old events. The sequence resets when HourBoostr restarts.</p>${[0,1,2].map(i => field(`<label for="group-reply-${i}">Group reply ${i+1}</label>`, `<textarea id="group-reply-${i}" name="group-reply-${i}" rows="3" maxlength="500">${escapeHtml(ui.config.groupReplies?.messages?.[i] ?? "")}</textarea>`)).join("")}${field('<label for="group-cooldown">Minimum time between group replies (seconds)</label>', `<input id="group-cooldown" name="group-cooldown" type="number" min="1" max="3600" required value="${ui.config.groupReplies?.cooldownSeconds ?? 5}">`, 'The cooldown applies separately in each room. Preset replies skip messages received during the cooldown. AI mode can queue a recent follow-up.')}<label class="check-label field"><input type="checkbox" name="group-auto-leave-readonly" aria-describedby="group-auto-leave-hint" ${ui.config.groupReplies?.autoLeaveReadOnlyGroups ? "checked" : ""}>Automatically leave read-only Steam chat groups</label><p class="hint" id="group-auto-leave-hint">HourBoostr leaves when Steam confirms twice that your account cannot send messages anywhere in the group. You may need a new invite to rejoin.</p><details class="form-section" id="group-reply-exclusions">
+      <summary id="group-reply-excluded-count">Excluded groups</summary>
+      <p class="hint">Check a group to turn off automatic replies in all its rooms. Select Save reply settings to apply.</p>
+      <button class="button" type="button" id="refresh-group-reply-groups">Refresh joined groups</button>
+      <p class="hint" role="status" id="group-reply-groups-status"></p>
+      <div id="group-reply-group-choices" role="group" aria-label="Groups excluded from automatic replies"></div>
+    </details></div>${renderAutoJoin(ui.config, ui.data.accounts.find(account => account.id === ui.selected))}
+      <div class="form-actions"><button class="button primary" type="submit">Save group settings</button>
+      <span id="group-settings-feedback" class="small-text muted" role="status"></span></div></form></section>` +
+    window.HBRGroupRegulars.card + "</div>";
+  window.HBRGroupManagement.mount($("#group-memberships"), ui.selected, account.label);
+  window.HBRGroupRegulars.mount($("#group-regulars"), ui.selected);
+  mountGroupReplyExclusions(ui.selected, ui.config.groupReplies?.excludedGroupIds ?? []);
+}
+function mountGroupReplyExclusions(accountId, excluded) {
+  const panel = $("#group-reply-exclusions");
+  const summary = $("#group-reply-excluded-count");
+  const choices = $("#group-reply-group-choices");
+  const status = $("#group-reply-groups-status");
+  const refresh = $("#refresh-group-reply-groups");
+  const selected = new Set(excluded);
+  let loaded = false;
+
+  function updateCount() {
+    summary.textContent = `Excluded groups (${selected.size})`;
+  }
+
+  function render(groups) {
+    const names = new Map(groups.map(group => [group.id, group.name]));
+    for (const id of selected)
+      if (!names.has(id)) names.set(id, `Saved group ${id}`);
+    choices.innerHTML = [...names].map(([id, name]) => `<label class="check-label field">
+      <input type="checkbox" name="excluded-group" value="${escapeHtml(id)}" ${selected.has(id) ? "checked" : ""}>
+      ${escapeHtml(name)}</label>`).join("");
+  }
+
+  async function load() {
+    if (refresh.disabled) return;
+    refresh.disabled = true;
+    status.textContent = "Loading joined Steam groups...";
+    try {
+      const data = await api(`/api/accounts/${encodeURIComponent(accountId)}/group-regulars`);
+      if (!panel.isConnected) return;
+      render(data.groups);
+      loaded = true;
+      status.textContent = data.groups.length ? "" : "Steam returned no joined chat groups.";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+
+  panel.addEventListener("toggle", () => { if (panel.open && !loaded) void load(); });
+  refresh.addEventListener("click", () => load());
+  choices.addEventListener("change", event => {
+    if (!event.target.matches('input[name="excluded-group"]')) return;
+    if (event.target.checked) selected.add(event.target.value);
+    else selected.delete(event.target.value);
+    updateCount();
+  });
+  render([]);
+  updateCount();
 }
 async function loadAiStatus() {
   try {
@@ -587,7 +683,7 @@ function renderAutoJoin(config, account) {
     ${check("smart", "Use Groq to interpret references to recent links", options.smartDetection)}
     ${field('<label for="group-join-limit">Daily join attempt limit</label>',
       `<input id="group-join-limit" name="group-join-limit" type="number" min="1" max="25" required value="${escapeHtml(options.dailyLimit ?? 5)}">`,
-      "The limit resets at midnight UTC. Explicit links and invitations work without Groq. Steam controls membership and access.")}
+      "The limit resets at midnight UTC. Explicit Steam links and invitations work without Groq. Auto-join skips groups this account previously left.")}
     <details>
       <summary>Recent join activity</summary>
       ${recent.length ? `<ul>${recent.map(item => `<li><time datetime="${escapeHtml(item.at)}">${escapeHtml(new Date(item.at).toLocaleString())}</time> · ${escapeHtml(item.source)} · ${escapeHtml(item.result)}</li>`).join("")}</ul>` : '<p class="muted">No group join activity yet.</p>'}
@@ -601,7 +697,7 @@ function renderSettings() {
       "Your installation, your choices.",
       "Manage account settings, releases, and local access.",
     ) +
-    `<div class="stack"><section class="panel form-panel"><div class="panel-title"><div><h2>Account settings</h2><p>Session credentials are stored separately from ordinary configuration.</p></div></div>${ui.config ? `<form id="account-form">${field('<label for="account-label">Account label</label>', `<input id="account-label" name="label" maxlength="80" required value="${escapeHtml(ui.config.label)}">`)}${renderAppearance(ui.config)}<label class="check-label"><input name="enabled" type="checkbox" ${ui.config.enabled ? "checked" : ""}>Enable this account</label><label class="check-label"><input name="auto-accept-friends" type="checkbox" ${ui.config.autoAcceptFriendRequests ? "checked" : ""}>Automatically accept incoming friend requests</label><p class="hint">Accept pending and new requests from individual Steam accounts. Idling always respects Steam’s playing-elsewhere lock.</p><label class="check-label"><input name="friend-welcome-enabled" type="checkbox" ${ui.config.friendWelcomeEnabled ? "checked" : ""}>Send a welcome message after automatic acceptance</label>${field('<label for="friend-welcome-message">Friend welcome message</label>', `<textarea id="friend-welcome-message" name="friend-welcome-message" maxlength="500" rows="3">${escapeHtml(ui.config.friendWelcomeMessage ?? "Thanks for adding me! I am AFK right now and will respond later.")}</textarea>`, "Requires automatic friend acceptance. Waits three seconds, then sends once per Steam friend after successful acceptance. Existing friends are not messaged. Delivery failures are logged without automatic retries.")}${renderAutoJoin(ui.config, ui.data.accounts.find(account => account.id === ui.selected))}<div class="form-actions"><button class="button primary" type="submit">Save account</button>${button("Forget saved session", "forget")}${button("Remove account", "remove", false, 'data-tone="danger"')}</div></form>` : '<p class="muted">Add an account to configure its settings.</p>'}</section><section class="panel form-panel"><div class="panel-title"><div><h2>Releases and updates</h2><p>Current version: ${escapeHtml(ui.data.version)}</p></div></div><form id="release-form">${field('<label for="release-repo">Remaster release repository</label>', '<input id="release-repo" name="repository" placeholder="owner/HourBoostr-Remastered">', "Set this after the remaster is published. Updates are checked only when you ask.")}<div class="button-row"><button class="button" type="submit">Save release source</button>${button("Check for updates", "check-updates")}</div></form><p id="update-result" class="callout" role="status">No update check has run.</p><p class="hint">The CLI verifies SHA-256 checksums before staging an update. Apply and rollback operate on stopped, managed release directories.</p></section>${desktopPanel()}<section class="panel form-panel"><h2>About HourBoostr Remastered by Otter</h2><p class="muted small-text">Created by Otter as a continuation of Ezzpify’s HourBoostr, distributed under GPL-3.0. <a href="https://steamcommunity.com/id/pornhub_sex5/" target="_blank" rel="noopener noreferrer">Otter’s Steam profile</a>. Steam decides playtime accounting and profile presence. Hosting availability and uninterrupted account access are not guaranteed.</p></section></div>`;
+    `<div class="stack"><section class="panel form-panel"><div class="panel-title"><div><h2>Account settings</h2><p>Session credentials are stored separately from ordinary configuration.</p></div></div>${ui.config ? `<form id="account-form">${field('<label for="account-label">Account label</label>', `<input id="account-label" name="label" maxlength="80" required value="${escapeHtml(ui.config.label)}">`)}${renderAppearance(ui.config)}<label class="check-label"><input name="enabled" type="checkbox" ${ui.config.enabled ? "checked" : ""}>Enable this account</label><label class="check-label"><input name="auto-accept-friends" type="checkbox" ${ui.config.autoAcceptFriendRequests ? "checked" : ""}>Automatically accept incoming friend requests</label><p class="hint">Accept pending and new requests from individual Steam accounts. Idling always respects Steam’s playing-elsewhere lock.</p><label class="check-label"><input name="friend-welcome-enabled" type="checkbox" ${ui.config.friendWelcomeEnabled ? "checked" : ""}>Send a welcome message after automatic acceptance</label>${field('<label for="friend-welcome-message">Friend welcome message</label>', `<textarea id="friend-welcome-message" name="friend-welcome-message" maxlength="500" rows="3">${escapeHtml(ui.config.friendWelcomeMessage ?? "Thanks for adding me! I am AFK right now and will respond later.")}</textarea>`, "Requires automatic friend acceptance. Waits three seconds, then sends once per Steam friend after successful acceptance. Existing friends are not messaged. Delivery failures are logged without automatic retries.")}<div class="form-actions"><button class="button primary" type="submit">Save account</button>${button("Forget saved session", "forget")}${button("Remove account", "remove", false, 'data-tone="danger"')}</div></form>` : '<p class="muted">Add an account to configure its settings.</p>'}</section><section class="panel form-panel"><div class="panel-title"><div><h2>Releases and updates</h2><p>Current version: ${escapeHtml(ui.data.version)}</p></div></div><form id="release-form">${field('<label for="release-repo">Remaster release repository</label>', '<input id="release-repo" name="repository" placeholder="owner/HourBoostr-Remastered">', "Set this after the remaster is published. Updates are checked only when you ask.")}<div class="button-row"><button class="button" type="submit">Save release source</button>${button("Check for updates", "check-updates")}</div></form><p id="update-result" class="callout" role="status">No update check has run.</p><p class="hint">The CLI verifies SHA-256 checksums before staging an update. Apply and rollback operate on stopped, managed release directories.</p></section>${desktopPanel()}<section class="panel form-panel"><h2>About HourBoostr Remastered by Otter</h2><p class="muted small-text">Created by Otter as a continuation of Ezzpify’s HourBoostr, distributed under GPL-3.0. <a href="https://steamcommunity.com/id/pornhub_sex5/" target="_blank" rel="noopener noreferrer">Otter’s Steam profile</a>. Steam decides playtime accounting and profile presence. Hosting availability and uninterrupted account access are not guaranteed.</p></section></div>`;
 }
 
 function openLogin() {
@@ -942,14 +1038,9 @@ document.addEventListener("submit", async (event) => {
         },
       };
       ui.config.aiReplies = {
-        privateMessages: form.has("ai-private"), groups: form.has("ai-groups"),
+        privateMessages: form.has("ai-private"), groups: ui.config.aiReplies?.groups ?? false,
         instructions: String(form.get("ai-instructions") ?? ""), qwenInstructions: String(form.get("ai-qwen-instructions") ?? ""),
         dailyLimit: Number(form.get("ai-daily")), cooldownSeconds: Number(form.get("ai-cooldown")),
-      };
-      ui.config.groupReplies = {
-        enabled: form.has("group-enabled"),
-        messages: [0,1,2].map(i => String(form.get(`group-reply-${i}`) ?? "")),
-        cooldownSeconds: Number(form.get("group-cooldown")),
       };
       await saveConfig();
       $("#afk-feedback").textContent = "Reply settings saved.";
@@ -961,6 +1052,23 @@ document.addEventListener("submit", async (event) => {
       $("#ai-preview-result").textContent = data.reply ? `${model ?? "Groq"} · ${data.reply}` : `Custom reply would be used. ${data.details.status}`;
       await loadAiStatus();
     }
+    if (event.target.id === "group-settings-form") {
+      ui.config.groupReplies = {
+        enabled: form.has("group-enabled"),
+        messages: [0,1,2].map(i => String(form.get(`group-reply-${i}`) ?? "")),
+        cooldownSeconds: Number(form.get("group-cooldown")),
+        excludedGroupIds: form.getAll("excluded-group"),
+        autoLeaveReadOnlyGroups: form.has("group-auto-leave-readonly"),
+      };
+      ui.config.aiReplies = { ...ui.config.aiReplies, groups: form.has("ai-groups") };
+      ui.config.autoJoinGroups = {
+        enabled: form.has("group-join-enabled"), directInvites: form.has("group-join-direct"),
+        groupLinks: form.has("group-join-group"), privateLinks: form.has("group-join-private"),
+        smartDetection: form.has("group-join-smart"), dailyLimit: Number(form.get("group-join-limit")),
+      };
+      await saveConfig();
+      $("#group-settings-feedback").textContent = "Group settings saved.";
+    }
     if (event.target.id === "account-form") {
       ui.config.label = form.get("label");
       ui.config.presence = form.get("presence");
@@ -969,11 +1077,6 @@ document.addEventListener("submit", async (event) => {
       ui.config.autoAcceptFriendRequests = form.has("auto-accept-friends");
       ui.config.friendWelcomeEnabled = form.has("friend-welcome-enabled");
       ui.config.friendWelcomeMessage = String(form.get("friend-welcome-message") ?? "");
-      ui.config.autoJoinGroups = {
-        enabled: form.has("group-join-enabled"), directInvites: form.has("group-join-direct"),
-        groupLinks: form.has("group-join-group"), privateLinks: form.has("group-join-private"),
-        smartDetection: form.has("group-join-smart"), dailyLimit: Number(form.get("group-join-limit")),
-      };
       await saveConfig();
       toast("Account settings saved.");
       await poll();
@@ -999,6 +1102,7 @@ $("#pair-form").addEventListener("submit", async (event) => {
     showShell();
     await poll();
     await render();
+    showCreatorWelcome();
   } catch (error) {
     $("#pair-error").textContent = error.message;
   }
@@ -1033,6 +1137,7 @@ document.addEventListener("visibilitychange", () => {
   }
   await poll();
   if (ui.paired) await render();
+  showCreatorWelcome();
   setInterval(poll, 5000);
 })();
 
@@ -1040,7 +1145,7 @@ function markUnsaved(event) {
   if (event.target.matches("[data-game], #selection-mode, #random-count, #preferred-app, #rotation-minutes, #excluded-apps")) ui.libraryDirty = true;
   if (
     event.target.closest(
-      "#schedule-form, #afk-form, #account-form, #release-form, #profile-display-form",
+      "#schedule-form, #afk-form, #group-settings-form, #account-form, #release-form, #profile-display-form",
     ) ||
     event.target.matches(
       "[data-game], #selection-mode, #random-count, #preferred-app, #rotation-minutes, #excluded-apps",
@@ -1048,7 +1153,7 @@ function markUnsaved(event) {
   ) {
     ui.dirty = true;
     const feedback = document.querySelector(
-      "#afk-feedback, #schedule-feedback, #profile-display-feedback",
+      "#afk-feedback, #group-settings-feedback, #schedule-feedback, #profile-display-feedback",
     );
     if (feedback) feedback.textContent = "Unsaved changes. Save to apply them.";
   }

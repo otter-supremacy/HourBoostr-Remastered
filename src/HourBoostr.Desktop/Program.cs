@@ -14,6 +14,7 @@ internal static class Program
 {
     internal const string Brand = "HourBoostr Remastered by Otter";
     internal const string SteamUrl = "https://steamcommunity.com/id/pornhub_sex5/";
+    internal const string ChangelogUrl = "https://github.com/otter-supremacy/HourBoostr-Remastered/blob/main/CHANGELOG.md";
     [STAThread]
     private static void Main(string[] args)
     {
@@ -91,6 +92,7 @@ internal sealed class DesktopContext : ApplicationContext
     private readonly DesktopOptions options;
     private readonly StartupRegistration startup;
     private readonly NotifyIcon tray;
+    private readonly Icon otterIcon;
     private readonly ToolStripMenuItem startupItem;
     private readonly ToolStripMenuItem closeItem;
     private readonly Form window;
@@ -114,7 +116,10 @@ internal sealed class DesktopContext : ApplicationContext
         try { if (File.Exists(preferencesPath)) minimizeOnClose = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(preferencesPath))?.MinimizeOnClose ?? true; }
         catch (JsonException) { }
         http = new() { BaseAddress = new Uri(options.BaseUrl), Timeout = TimeSpan.FromSeconds(3) };
-        window = new Form { Text = Program.Brand, Width = 1280, Height = 880, MinimumSize = new(800, 600), StartPosition = FormStartPosition.CenterScreen, Icon = SystemIcons.Application };
+        using (var stream = typeof(DesktopContext).Assembly.GetManifestResourceStream("Otter.ico")!)
+        using (var embedded = new Icon(stream))
+            otterIcon = (Icon)embedded.Clone();
+        window = new Form { Text = Program.Brand, Width = 1280, Height = 880, MinimumSize = new(800, 600), StartPosition = FormStartPosition.CenterScreen, Icon = otterIcon };
         var menu = new MenuStrip();
         var appMenu = new ToolStripMenuItem("App");
         startupItem = new("Start with Windows", null, (_, _) => ToggleStartup()) { Checked = startup.Enabled };
@@ -232,9 +237,9 @@ internal sealed class DesktopContext : ApplicationContext
             web.CoreWebView2.Settings.IsGeneralAutofillEnabled = false;
             web.CoreWebView2.NavigationStarting += (_, e) =>
             {
-                if (!IsLocal(e.Uri)) { e.Cancel = true; if (e.Uri == Program.SteamUrl) OpenReference(); }
+                if (!IsLocal(e.Uri)) { e.Cancel = true; OpenAllowedLink(e.Uri); }
             };
-            web.CoreWebView2.NewWindowRequested += (_, e) => { e.Handled = true; if (e.Uri == Program.SteamUrl) OpenReference(); };
+            web.CoreWebView2.NewWindowRequested += (_, e) => { e.Handled = true; OpenAllowedLink(e.Uri); };
             web.CoreWebView2.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
             web.CoreWebView2.WebMessageReceived += (_, e) =>
             {
@@ -345,14 +350,18 @@ internal sealed class DesktopContext : ApplicationContext
         }
         stop.Cancel(); tray.Visible = false; window.Close(); ExitThread();
     }
-    private static void OpenReference() => Process.Start(new ProcessStartInfo(Program.SteamUrl) { UseShellExecute = true });
+    private static void OpenReference() => OpenAllowedLink(Program.SteamUrl);
+    private static void OpenAllowedLink(string url)
+    {
+        if (url is Program.SteamUrl or Program.ChangelogUrl) Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
     protected override void Dispose(bool disposing)
     {
         if (disposing && !disposed)
         {
             disposed = true; exiting = true; stop.Cancel();
             Application.Idle -= InitializeOnce;
-            recovery.Dispose(); tray.Dispose(); web.Dispose(); window.Dispose(); server?.Dispose(); http.Dispose(); stop.Dispose();
+            recovery.Dispose(); tray.Dispose(); web.Dispose(); window.Dispose(); otterIcon.Dispose(); server?.Dispose(); http.Dispose(); stop.Dispose();
         }
         base.Dispose(disposing);
     }

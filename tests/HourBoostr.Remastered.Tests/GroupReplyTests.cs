@@ -10,6 +10,19 @@ public sealed class GroupReplyTests
     private string? Send(GroupReplyGate gate, int second, ulong room = 2, ulong sender = 3) =>
         gate.Reserve(settings, 1, room, sender, 4, (uint)now.AddSeconds(second).ToUnixTimeSeconds(), 1, now.AddSeconds(second));
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExcludedGroupDoesNotReserveRepliesOrConsumeRotation(bool useAi)
+    {
+        var gate = new GroupReplyGate();
+        settings.ExcludedGroupIds = ["1"];
+        var timestamp = (uint)now.ToUnixTimeSeconds();
+        Assert.Null(gate.Reserve(settings, 1, 2, 3, 4, timestamp, 1, now, useAi));
+        settings.ExcludedGroupIds.Clear();
+        Assert.Equal("one", gate.Reserve(settings, 1, 2, 3, 4, timestamp, 1, now));
+    }
+
     [Fact]
     public void GroupFallbackWaitsForNewerConfirmedAiEvenAfterRestart()
     {

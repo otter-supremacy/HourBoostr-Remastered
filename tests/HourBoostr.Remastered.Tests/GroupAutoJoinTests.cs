@@ -253,6 +253,37 @@ public sealed class GroupAutoJoinTests
     }
 
     [Fact]
+    public async Task DepartedGroupIsSkippedThroughNewLinksAndDirectInvitesWithoutSpendingBudget()
+    {
+        using var fixture = new Fixture { Config = new() { Enabled = true, DailyLimit = 1 } };
+        var history = new GroupMembershipHistory(fixture.Open(), Id);
+        history.ObserveChatChange(Owner, new(ChatId: 42, ClanId: Clan),
+            SteamKit2.Internal.EChatRoomMemberStateChange.k_EChatRoomMemberStateChange_Parted);
+        var joined = new List<SteamGroupIdentity>();
+        var worker = fixture.Worker(default, (_, invite, _) =>
+        {
+            var group = invite.Kind switch
+            {
+                GroupKind.ChatLink => new SteamGroupIdentity(ChatId: 42),
+                GroupKind.ClanInvite => new SteamGroupIdentity(ClanId: Clan),
+                _ => new SteamGroupIdentity(ChatId: 70)
+            };
+            return Task.FromResult(new ResolvedGroup(invite.Key(), false, _ =>
+            {
+                joined.Add(group);
+                return Task.FromResult("Joined Steam group chat");
+            }, group));
+        });
+        worker.Submit(Owner, JoinSource.PrivateChat, new(GroupKind.ChatLink, "NewLink"));
+        worker.Submit(Owner, JoinSource.Direct, new(GroupKind.ClanInvite, Clan.ToString()));
+        worker.Submit(Owner, JoinSource.GroupChat, new(GroupKind.ChatInvite, "70"));
+        await worker.StopAsync();
+        Assert.Equal(70UL, Assert.Single(joined).ChatId);
+        Assert.Equal(["Skipped a group this account previously left", "Skipped a group this account previously left", "Joined Steam group chat"],
+            worker.History(Owner).Select(entry => entry.Result));
+    }
+
+    [Fact]
     public void SavedSettingsKeepDefaultsForOlderProfilesAndPersistPerAccount()
     {
         using var fixture = new Fixture();

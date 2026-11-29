@@ -46,6 +46,8 @@ public sealed class SteamEngine(DataStore store, SecretVault vault, EventLog eve
     public bool SubmitGuard(string id, string code) => sessions.TryGetValue(id, out var session) && session.SubmitGuard(code);
     public SteamSession RegularsSession(string id) => sessions.TryGetValue(id, out var session)
         ? session : throw new ArgumentException("Connect this Steam account to use Group Regulars.");
+    internal SteamSession GroupSession(string id) => sessions.TryGetValue(id, out var session) ? session
+        : throw new ArgumentException("Sign in to this Steam account to manage its groups.");
     public Task RefreshAsync(string id) => sessions.TryGetValue(id, out var session) ? session.RefreshLibraryAsync() : Task.CompletedTask;
     public void Reselect(string id) { if (sessions.TryGetValue(id, out var session)) session.Reselect(); }
     public async Task ForgetAsync(string id)

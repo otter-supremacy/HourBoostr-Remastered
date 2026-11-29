@@ -1,0 +1,64 @@
+.membership-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.membership-list {
+  min-inline-size: 0;
+  margin: 0;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.membership-options, .membership-confirmation {
+  max-block-size: 17rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.membership-option {
+  min-block-size: 44px;
+  padding: .3rem .4rem;
+  overflow-wrap: anywhere;
+}
+
+.membership-badge {
+  margin-inline-start: auto;
+  padding-inline: .4rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.owner-card {
+  --text: #eef3fa;
+  --muted: #bdd1ce;
+  --surface-2: #112a28;
+  --line: #42605d;
+  --accent: #71e5bd;
+  --accent-ink: #102a20;
+  display: grid;
+  grid-template-columns: minmax(72px, 144px) minmax(0, 1fr);
+  place-items: center start;
+  gap: 1.2rem;
+  color: var(--text);
+  background: linear-gradient(90deg, #091b1af0, #091b1ab8), #091b1a url("/river-at-dusk.webp") center / cover;
+}
+
+.owner-card img { width: 100%; height: auto; }
+.owner-card p { color: var(--muted); }
+.owner-popup-logo { display: block; margin-block: .25rem .5rem; }
+
+@media (max-width: 700px) {
+  .membership-lists { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 420px) {
+  .owner-card { grid-template-columns: minmax(0, 1fr); }
+  .owner-card img { width: 86px; }
+}

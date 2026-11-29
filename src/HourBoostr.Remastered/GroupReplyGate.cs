@@ -6,6 +6,16 @@ public sealed class GroupReplyGate
     private readonly Dictionary<(ulong, ulong), (int Next, DateTimeOffset At)> rooms = [];
     private readonly HashSet<(ulong, ulong, uint, uint)> seen = [];
     private readonly Queue<(ulong, ulong, uint, uint)> order = [];
+
+    public TimeSpan Remaining(GroupReplySettings settings, ulong group, ulong room, DateTimeOffset now)
+    {
+        lock (rooms)
+        {
+            var state = rooms.GetValueOrDefault((group, room));
+            var remaining = state.At.AddSeconds(settings.CooldownSeconds) - now;
+            return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+        }
+    }
     public string? NextPreset(GroupReplySettings settings, ulong group, ulong room)
     {
         lock (rooms)
@@ -18,7 +28,7 @@ public sealed class GroupReplyGate
     public string? Reserve(GroupReplySettings settings, ulong group, ulong room, ulong sender, ulong self,
         uint timestamp, uint ordinal, DateTimeOffset now, bool useAi = false)
     {
-        if (!settings.Enabled || group == 0 || room == 0 || sender == 0 || sender == self || (!useAi && (settings.Messages.Count != 3 || settings.Messages.Any(string.IsNullOrWhiteSpace)))) return null;
+        if (!settings.AllowsGroup(group) || room == 0 || sender == 0 || sender == self || (!useAi && (settings.Messages.Count != 3 || settings.Messages.Any(string.IsNullOrWhiteSpace)))) return null;
         // Old/replayed notifications must never trigger replies after reconnect.
         if (timestamp == 0 || Math.Abs(now.ToUnixTimeSeconds() - timestamp) > 60) return null;
         lock (rooms)

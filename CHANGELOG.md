@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add **Groups** to the self-hosted dashboard, with bulk leaving for Steam Community groups and group chats, reply exclusions, auto-join settings, and Group Regulars.
+- Add read-only group chat detection using the account’s assigned Steam roles. Auto-leave requires two matching scans and starts disabled.
+- Persist observed group departures so auto-join skips those memberships after a restart and on fresh invites.
+- Queue recent group AI follow-ups and recover recent messages missed by Steam notifications.
+- Add the **Created by Otter** startup popup, **Owner** tab and Steam profile link, and the otter artwork and Windows tray icon.
 - Add Steam Friends status and display badges to **Settings → Appearance**, with a shortcut to the custom status editor.
 - Link the project website, browser demo, and public guides for setup, Steam Guard, playtime, and custom status.
 
