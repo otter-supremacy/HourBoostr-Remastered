@@ -1,7 +1,7 @@
 # Windows desktop changes, 2026-10-26
 
 - Display name: **HourBoostr Remastered by Otter**. Existing data-directory names and executable identifiers remain compatible.
-- Creator reference: [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/), in Settings, the desktop menu, README, and NOTICE.
+- Creator reference: [Otter’s Steam profile](https://steamcommunity.com/profiles/76561198801078511/), in Settings, the desktop menu, README, and NOTICE.
 - `HourBoostr.Desktop.exe` embeds the dashboard using Microsoft Edge WebView2 and manages a hidden Steam worker process.
 - **Start with Windows** creates a current-user sign-in entry with `--start-minimized`. No dashboard or console window is opened during that startup path.
 - Minimizing hides the window in the tray. Closing also hides it when **Close window to tray** is enabled, which is the default. **Exit** stops the dashboard and Steam workers.

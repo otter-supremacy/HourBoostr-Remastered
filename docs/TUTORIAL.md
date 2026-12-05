@@ -8,11 +8,11 @@ HourBoostr Remastered by Otter reports selected owned games as playing through a
 
 | Your system | Package | Interface |
 | --- | --- | --- |
-| Windows x64 | `HourBoostr-Remastered-1.0.0-preview.1-win-x64.zip` | Desktop window, tray, and browser dashboard |
-| Linux x64 / x86-64 VPS | `HourBoostr-Remastered-1.0.0-preview.1-linux-x64.zip` | Browser dashboard over SSH, plus CLI |
-| Linux ARM64 / aarch64 | `HourBoostr-Remastered-1.0.0-preview.1-linux-arm64.zip` | Same Linux workflow; native ARM64 execution not yet verified |
+| Windows x64 | `HourBoostr-Remastered-1.0.0-preview.2-win-x64.zip` | Desktop window, tray, and browser dashboard |
+| Linux x64 / x86-64 VPS | `HourBoostr-Remastered-1.0.0-preview.2-linux-x64.zip` | Browser dashboard over SSH, plus CLI |
+| Linux ARM64 / aarch64 | `HourBoostr-Remastered-1.0.0-preview.2-linux-arm64.zip` | Same Linux workflow; native ARM64 execution not yet verified |
 
-Download the ZIP and matching `.zip.sha256` from the same [release](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/tag/v1.0.0-preview.1). GitHub's **Source code** archives contain source; they are not the ready-to-run application. The published packages include .NET, so a separate .NET runtime is not needed. Native operating-system dependencies still apply.
+Download the ZIP and matching `.zip.sha256` from the same [release](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/tag/v1.0.0-preview.2). GitHub's **Source code** archives contain source; they are not the ready-to-run application. The published packages include .NET, so a separate .NET runtime is not needed. Native operating-system dependencies still apply.
 
 Use an account you own. The account must own each selected game. Start live testing with a separate account instead of a Steam account already idling on another machine.
 
@@ -22,8 +22,8 @@ Use an account you own. The account must own each selected game. Start live test
 2. Compare the ZIP's SHA-256 with the text in the checksum file:
 
    ```powershell
-   Get-FileHash .\HourBoostr-Remastered-1.0.0-preview.1-win-x64.zip -Algorithm SHA256
-   Get-Content .\HourBoostr-Remastered-1.0.0-preview.1-win-x64.zip.sha256
+   Get-FileHash .\HourBoostr-Remastered-1.0.0-preview.2-win-x64.zip -Algorithm SHA256
+   Get-Content .\HourBoostr-Remastered-1.0.0-preview.2-win-x64.zip.sha256
    ```
 
 3. Use **Extract All** into a permanent folder, for example `C:\Apps\HourBoostr-Remastered`. Keep all extracted files together.
@@ -191,9 +191,9 @@ The Linux packages build successfully. Hosted Linux builds/tests and container s
 3. Verify and extract. Example for x64, from the directory containing the downloaded files:
 
    ```sh
-   sha256sum -c HourBoostr-Remastered-1.0.0-preview.1-linux-x64.zip.sha256
+   sha256sum -c HourBoostr-Remastered-1.0.0-preview.2-linux-x64.zip.sha256
    mkdir -p "$HOME/apps/hourboostr-remastered" "$HOME/.local/share/HourBoostrRemastered"
-   unzip HourBoostr-Remastered-1.0.0-preview.1-linux-x64.zip -d "$HOME/apps/hourboostr-remastered"
+   unzip HourBoostr-Remastered-1.0.0-preview.2-linux-x64.zip -d "$HOME/apps/hourboostr-remastered"
    chmod 700 "$HOME/.local/share/HourBoostrRemastered"
    chmod u+x "$HOME/apps/hourboostr-remastered/HourBoostr.Remastered"
    cd "$HOME/apps/hourboostr-remastered"

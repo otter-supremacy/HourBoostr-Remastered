@@ -13,7 +13,7 @@ namespace HourBoostr.Desktop;
 internal static class Program
 {
     internal const string Brand = "HourBoostr Remastered by Otter";
-    internal const string SteamUrl = "https://steamcommunity.com/id/pornhub_sex5/";
+    internal const string SteamUrl = "https://steamcommunity.com/profiles/76561198801078511/";
     internal const string ChangelogUrl = "https://github.com/otter-supremacy/HourBoostr-Remastered/blob/main/CHANGELOG.md";
     [STAThread]
     private static void Main(string[] args)

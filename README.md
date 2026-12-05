@@ -4,7 +4,7 @@
 
 A free, open-source **Steam game idler and Steam hour booster** for Windows, Linux, and self-hosted VPSs. HourBoostr Remastered manages multiple Steam accounts, Steam Guard sign-in, schedules, and playtime estimates from a local dashboard. **HourBoostr Remastered by Otter** continues the original [Ezzpify/HourBoostr](https://github.com/Ezzpify/HourBoostr) under GPL-3.0.
 
-[Official project website](https://hourboostr.pages.dev/) · [Steam idler guides](https://hourboostr.pages.dev/guides/) · [Download preview](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/tag/v1.0.0-preview.1) · [Complete tutorial](docs/TUTORIAL.md) · [Credits](CREDITS.md) · [Otter on GitHub](https://github.com/otter-supremacy) · [Otter on Steam](https://steamcommunity.com/id/pornhub_sex5/)
+[Official project website](https://hourboostr.pages.dev/) · [Steam idler guides](https://hourboostr.pages.dev/guides/) · [Download preview](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/tag/v1.0.0-preview.2) · [Complete tutorial](docs/TUTORIAL.md) · [Credits](CREDITS.md) · [Otter on GitHub](https://github.com/otter-supremacy) · [Otter on Steam](https://steamcommunity.com/profiles/76561198801078511/)
 
 **Looking for classic HourBoostr or SingleBoostr?** Classic HourBoostr was a standalone Steam client for reporting game hours across multiple accounts without a local Steam installation. SingleBoostr used an installed Steam client for single-account idling and Steam trading-card farming. The remaster follows the standalone HourBoostr approach. The original source, history, and both legacy tools are documented in the [original README](legacy/README.md).
 
@@ -18,9 +18,9 @@ A free, open-source **Steam game idler and Steam hour booster** for Windows, Lin
 
 | Platform | Download / guide |
 | --- | --- |
-| Windows x64 | [Windows ZIP](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/download/v1.0.0-preview.1/HourBoostr-Remastered-1.0.0-preview.1-win-x64.zip); extract, then open `HourBoostr.Desktop.exe`. [Windows tutorial](docs/TUTORIAL.md#windows-desktop) |
-| Linux x64 / VPS | [Linux x64 ZIP](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/download/v1.0.0-preview.1/HourBoostr-Remastered-1.0.0-preview.1-linux-x64.zip). [Linux and VPS tutorial](docs/TUTORIAL.md#linux-and-vps) |
-| Linux ARM64 | [Linux ARM64 ZIP](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/download/v1.0.0-preview.1/HourBoostr-Remastered-1.0.0-preview.1-linux-arm64.zip); use the Linux guide. Native ARM64 execution remains unverified |
+| Windows x64 | [Windows ZIP](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/download/v1.0.0-preview.2/HourBoostr-Remastered-1.0.0-preview.2-win-x64.zip); extract, then open `HourBoostr.Desktop.exe`. [Windows tutorial](docs/TUTORIAL.md#windows-desktop) |
+| Linux x64 / VPS | [Linux x64 ZIP](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/download/v1.0.0-preview.2/HourBoostr-Remastered-1.0.0-preview.2-linux-x64.zip). [Linux and VPS tutorial](docs/TUTORIAL.md#linux-and-vps) |
+| Linux ARM64 | [Linux ARM64 ZIP](https://github.com/otter-supremacy/HourBoostr-Remastered/releases/download/v1.0.0-preview.2/HourBoostr-Remastered-1.0.0-preview.2-linux-arm64.zip); use the Linux guide. Native ARM64 execution remains unverified |
 | Build / Docker | [Source build](docs/TUTORIAL.md#build-from-source) · [Docker](docs/TUTORIAL.md#docker-on-linux) |
 
 This is a **preview release**. Password/Guard sign-in, saved-session recovery, idling controls, and AFK delivery were tested on Windows. QR approval, playing-elsewhere overlap, simultaneous live accounts, native Linux/ARM64 package execution, and live Steam use in Linux/containers still have verification gaps. Hosted Windows/Linux builds and tests, plus Linux container startup/API/persistence checks, passed. See the [feature matrix](docs/FEATURE-MATRIX.md).
@@ -135,7 +135,7 @@ Startup occurs when this Windows user signs in. Keep the extracted installation 
 
 The desktop launcher supports current-user commands for an already-running installation: `--desktop-command status`, `show`, `minimize`, `exit`, `startup-on`, and `startup-off`. Include the same `--data-dir` and `--port` when using an isolated installation. These commands use a current-user-only local pipe and expose no Steam credentials.
 
-The startup popup and **Owner** tab credit Otter and link to the creator’s Steam account. Original project attribution remains in `NOTICE` and `legacy/`. [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/)
+The startup popup and **Owner** tab credit Otter and link to the creator’s Steam account. Original project attribution remains in `NOTICE` and `legacy/`. [Otter’s Steam profile](https://steamcommunity.com/profiles/76561198801078511/)
 
 Build a package locally:
 
@@ -224,7 +224,7 @@ GitHub workflows build/test on Windows and Linux and produce self-contained Wind
 
 - [Ezzpify](https://github.com/Ezzpify): original HourBoostr and SingleBoostr developer.
 - [rpges](https://github.com/rpges) and [Kasp42](https://github.com/Kasp42): contributors listed by the original repository.
-- [Otter / otter-supremacy](https://github.com/otter-supremacy): this remaster and its maintained repository. [Steam profile](https://steamcommunity.com/id/pornhub_sex5/).
+- [Otter / otter-supremacy](https://github.com/otter-supremacy): this remaster and its maintained repository. [Steam profile](https://steamcommunity.com/profiles/76561198801078511/).
 - [SteamRE/SteamKit](https://github.com/SteamRE/SteamKit): Steam connectivity and modern authentication.
 - [QRCoder](https://github.com/codebude/QRCoder): locally generated QR graphics.
 

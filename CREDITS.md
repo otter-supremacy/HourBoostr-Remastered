@@ -10,7 +10,7 @@ This is an independent modified continuation. The original developers have not b
 
 ## Remaster
 
-**Otter / [otter-supremacy](https://github.com/otter-supremacy)** maintains HourBoostr Remastered by Otter. Creator reference: [Otter’s Steam profile](https://steamcommunity.com/id/pornhub_sex5/).
+**Otter / [otter-supremacy](https://github.com/otter-supremacy)** maintains HourBoostr Remastered by Otter. Creator reference: [Otter’s Steam profile](https://steamcommunity.com/profiles/76561198801078511/).
 
 The remaster replaces the runtime application with .NET 10, modern authentication, a dashboard and CLI, Windows tray controls, schedules, targets, statistics, account controls, diagnostics, tests, and release tooling. Changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
